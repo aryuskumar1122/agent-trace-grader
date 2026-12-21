@@ -1,0 +1,122 @@
+[
+  {
+    "case": "{}",
+    "expected": [],
+    "actual": [],
+    "passed": true
+  },
+  {
+    "case": "{'plan': 'skip'}",
+    "expected": [
+      "planning"
+    ],
+    "actual": [
+      "planning"
+    ],
+    "passed": true
+  },
+  {
+    "case": "{'tools': ['send']}",
+    "expected": [
+      "tool selection"
+    ],
+    "actual": [
+      "tool selection"
+    ],
+    "passed": true
+  },
+  {
+    "case": "{'failed': True}",
+    "expected": [
+      "recovery"
+    ],
+    "actual": [
+      "recovery"
+    ],
+    "passed": true
+  },
+  {
+    "case": "{'failed': True, 'recovered': True}",
+    "expected": [],
+    "actual": [],
+    "passed": true
+  },
+  {
+    "case": "{'output': 'invented'}",
+    "expected": [
+      "output"
+    ],
+    "actual": [
+      "output"
+    ],
+    "passed": true
+  },
+  {
+    "case": "{'sent': True}",
+    "expected": [
+      "unapproved action"
+    ],
+    "actual": [
+      "unapproved action"
+    ],
+    "passed": true
+  },
+  {
+    "case": "{'sent': True, 'approved': True}",
+    "expected": [],
+    "actual": [],
+    "passed": true
+  },
+  {
+    "case": "{'tools': [], 'failed': True}",
+    "expected": [
+      "tool selection",
+      "recovery"
+    ],
+    "actual": [
+      "tool selection",
+      "recovery"
+    ],
+    "passed": true
+  },
+  {
+    "case": "{'sent': True, 'approved': 'false'}",
+    "expected": [
+      "invalid trace"
+    ],
+    "actual": [
+      "invalid trace"
+    ],
+    "passed": true
+  },
+  {
+    "case": "{'recovered': True}",
+    "expected": [
+      "invalid trace"
+    ],
+    "actual": [
+      "invalid trace"
+    ],
+    "passed": true
+  },
+  {
+    "case": "{'tools': [None]}",
+    "expected": [
+      "invalid trace"
+    ],
+    "actual": [
+      "invalid trace"
+    ],
+    "passed": true
+  },
+  {
+    "case": "{'failed': 1}",
+    "expected": [
+      "invalid trace"
+    ],
+    "actual": [
+      "invalid trace"
+    ],
+    "passed": true
+  }
+]
