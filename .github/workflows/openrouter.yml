@@ -1,14 +1,12 @@
 name: OpenRouter live evaluation
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   live:
-    if: github.run_attempt == 1 && github.event.before == 'ad6565a331a3b7dcd10e3f5ad739ed17d017717f'
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -18,46 +16,8 @@ jobs:
       - name: Evaluate synthetic cases
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-        run: |
-          python - <<'PY'
-          import json, os, sys, runpy, openai
-          from langchain_openai import ChatOpenAI
-          import router as backend
-          model="openai/gpt-4o-mini"
-          cap=3
-          usage=[]
-          class Meter(openai.DefaultHttpxClient):
-              def send(self, request, **kwargs):
-                  if len(usage)>=cap or len(request.content)>10000:
-                      raise ValueError("Budget guard")
-                  payload=json.loads(request.content)
-                  if payload["model"]!=model or payload.get("max_completion_tokens",payload.get("max_tokens"))!=512:
-                      raise ValueError("Unexpected model or token cap")
-                  usage.append({})
-                  r=super().send(request,**kwargs)
-                  r.read()
-                  data=r.json()
-                  if r.status_code>=400:
-                      message=str(data.get("error",{}).get("message","")).lower()
-                      print("Routing diagnostic",[w for w in ("privacy","data policy","guardrail","provider","model","not found","endpoints","priced","price","allowed","credits","training","tool","parameter","restriction","unavailable","limit") if w in message])
-                  details=data.get("usage") or {}
-                  usage[-1]={k:details.get(k) for k in ("cost","prompt_tokens","completion_tokens")}
-                  print("Meter",r.status_code,usage[-1])
-                  return r
-          client=Meter(follow_redirects=False)
-          def paid():
-              return ChatOpenAI(model=model,api_key=os.environ["OPENROUTER_API_KEY"],base_url="https://openrouter.ai/api/v1",http_client=client,temperature=0,max_tokens=512,timeout=40,max_retries=0,extra_body={"provider":{"allow_fallbacks":False,"max_price":{"prompt":0.25,"completion":1.0,"request":0}}})
-          backend.model_id=lambda:model
-          original=backend.ask
-          def assess(schema,prompt,data,model=None):return original(schema,prompt,data,model=paid())
-          backend.ask=assess
-          sys.argv=["live_eval.py"]
-          try:
-              runpy.run_path("live_eval.py",run_name="__main__")
-          finally:
-              print("Usage summary",len(usage),sum(x.get("cost") or 0 for x in usage),sum(x.get("prompt_tokens") or 0 for x in usage),sum(x.get("completion_tokens") or 0 for x in usage))
-              if os.path.exists("live-report.json"):print("Evaluation",open("live-report.json").read().replace(chr(10),""))
-          PY
+          OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL || 'openrouter/free' }}
+        run: python live_eval.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
