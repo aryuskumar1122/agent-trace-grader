@@ -5,3 +5,4 @@ live.csv
 .streamlit/
 *.log
 *.sqlite*
+live-report.json

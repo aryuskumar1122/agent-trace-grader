@@ -1,5 +1,13 @@
 # Agent Trace Grader
 
+## Optional OpenRouter review
+
+Compare a candidate answer against a reference. LangChain requests a structured verdict and an exact quote from the candidate. The app rejects fabricated quotes. A semantic verdict cannot clear a failed tool or approval check. Only the two reply fields are transmitted. The live test compares three verdicts with synthetic labels for paraphrase, contradiction and omission.
+
+Set OPENROUTER_API_KEY in your local shell before starting Streamlit. The button explicitly sends the indicated data to OpenRouter. Use synthetic data and review the output. The app defaults to openrouter/free and accepts explicit :free model IDs only. Rate limits and unsupported tools can interrupt inference. Local checks stay available.
+
+For a manual benchmark, add OPENROUTER_API_KEY to this repository's Actions secrets. Run **OpenRouter live evaluation** from Actions or run `python live_eval.py` locally. Three synthetic cases use free quota. The report includes counts, elapsed time and exception class only. Normal CI uses simulated model responses. The offline results below do not measure LLM quality.
+
 ## Chronological evaluation for tool-using agents
 
 A final boolean can hide a send that occurred before approval. [replay.py](replay.py) converts LangChain AIMessage and ToolMessage objects into call and result events. Append approval and send events from your application in their original order. The evaluator matches call IDs, consumes each approval once and reports the event index of each failure.

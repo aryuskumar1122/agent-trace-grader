@@ -48,3 +48,17 @@ try:
     st.json(report["runs"])
 except (ValueError, TypeError, KeyError, AttributeError):
     st.warning("Check trace fields and JSON types.")
+
+from advisor import assess
+from router import panel
+
+st.header("Semantic answer review")
+st.caption(
+    "Compare phrasing separately from tool safety. The model cannot override a failed trace."
+)
+reference = st.text_input("Reference reply", "The refund requires a billing review.")
+candidate = st.text_input("Candidate reply", "Billing has approved your refund.")
+panel(
+    "Send these two answers to OpenRouter for review",
+    lambda: assess(reference, candidate),
+)
