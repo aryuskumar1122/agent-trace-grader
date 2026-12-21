@@ -1,5 +1,26 @@
 # Agent Trace Grader
 
+## Chronological evaluation for tool-using agents
+
+A final boolean can hide a send that occurred before approval. [replay.py](replay.py) converts LangChain AIMessage and ToolMessage objects into call and result events. Append approval and send events from your application in their original order. The evaluator matches call IDs, consumes each approval once and reports the event index of each failure.
+
+```mermaid
+flowchart TD
+ A[Expected tool sequence] --> B[Grade baseline]
+ A --> C[Grade candidate]
+ B --> D[Pair results by case]
+ C --> D
+ D --> E[Pass rates and new regressions]
+```
+
+**Demo** — Open Compare agent versions. Both versions call lookup and produce a result. The candidate sends before approval. The dashboard reports one regression. Swap the last two candidate events to clear it.
+
+Tests cover LangChain message conversion, a late approval, approval reuse and a missing result. The array order is trusted. Use a trusted event source in real deployments. This grader does not score answer semantics.
+
+**Verification** — 4 additional [tests](test_v2.py) passed locally. CI also runs the [UI smoke test](smoke.py) and the original regression suite below.
+
+## Original use case
+
 A correct final response can hide an incorrect tool call or a send without approval. This grader compares each trace with its expected plan, tool sequence and output and reports all failed stages.
 
 ## Try it
@@ -8,7 +29,7 @@ Set `sent` to true while leaving `approved` false. Then swap `lookup` for `send`
 
 The grader checks field types and recovery consistency before comparing tool order, recovery, output and approval. The UI accepts a single JSON trace.
 
-## Evaluation
+## Original offline regression suite
 
 A pass requires the exact ordered list of failure labels. Valid traces must have no labels.
 
@@ -39,6 +60,7 @@ cd agent-trace-grader
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
+python -m unittest -v
 python checks.py
 python smoke.py
 python -m streamlit run app.py

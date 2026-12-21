@@ -22,3 +22,29 @@ try:
         st.success("Trace matches the contract.")
 except ValueError:
     st.warning("Provide a valid JSON trace with the shown field types.")
+
+from replay import compare
+
+st.header("Compare agent versions")
+sample = [
+    dict(
+        id="ticket-1",
+        expected=["lookup"],
+        baseline=[
+            dict(event="call", name="lookup", id="a"),
+            dict(event="result", id="a", ok=True),
+            dict(event="approve", id="draft"),
+            dict(event="send", id="draft"),
+        ],
+    )
+]
+sample[0]["candidate"] = sample[0]["baseline"][:2] + sample[0]["baseline"][2:][::-1]
+raw = st.text_area("Paired traces", json.dumps(sample, indent=2), height=300)
+try:
+    batch = json.loads(raw)
+    report = compare(batch)
+    st.metric("New regressions", report["regressions"])
+    st.bar_chart(report["pass_rate"])
+    st.json(report["runs"])
+except (ValueError, TypeError, KeyError, AttributeError):
+    st.warning("Check trace fields and JSON types.")

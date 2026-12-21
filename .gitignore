@@ -4,3 +4,4 @@ __pycache__/
 live.csv
 .streamlit/
 *.log
+*.sqlite*
